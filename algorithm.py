@@ -29,7 +29,7 @@ servers = [
     ["server_gamma", 2, 350.0]
 ]
 
-Situations = [
+situations = [
     ["server_alpha", 0],
     ["server_beta", 0],
     ["server_gamma", 0]
@@ -40,3 +40,6 @@ alpha = 0.25
 for server in servers:
     Sto = server[1]*server[2]
     St = alpha*server[2]+(1-alpha)*Sto
+    index = servers.index(server)
+    situations[index][1] = St
+
