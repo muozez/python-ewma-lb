@@ -22,6 +22,7 @@ Selection Criteria = The Server with the Lowest Latency wins.
 '''
 
 import random, time
+import matplotlib.pyplot as plt
 
 # Current Situation ( do not using at now )
 
@@ -87,10 +88,12 @@ def start_test():
     for _ in range(total_req):
         r_servers = ewma.test(r_servers, r_situations, alpha)
 
-    compared = compare.compare(r_servers, r_situations)
-    finish_time = time.time()
+    print("\nFinal Server Status:\n")
+    for i, server in enumerate(r_servers):
+        print(f"{server[0]} | Active Requests: {server[1]} | EWMA Score: {r_situations[i][1]:.2f}")
 
-    print(compared, '\n')
-    print("Elapsed Time : ", round(finish_time-start_time, 2), "second")
+    finish_time = time.time()
+    print("\nElapsed Time:", round(finish_time-start_time, 2), "seconds")
+
 
 start_test()
