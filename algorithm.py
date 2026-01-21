@@ -23,7 +23,7 @@ Selection Criteria = The Server with the Lowest Latency wins.
 
 import copy, random, time
 
-# Current Situation
+# Current Situation ( do not using at now )
 
 servers = [
     ["server_alpha", 12, 45.0],
