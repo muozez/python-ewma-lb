@@ -42,15 +42,14 @@ class ewma(object):
         for server in servers:
             C = server[1]
             L = server[2]
-            Sto = server[1]*server[2]
-            St = alpha*server[2]+(1-alpha)*Sto
+            Sto = C*L
+            St = alpha*L+(1-alpha)*Sto
             index = servers.index(server)
             situations[index][1] = St
 
         selected = min(situations, key=lambda s: s[1])
 
         servers[situations.index(selected)][1] += 1
-        servers[situations.index(selected)][2] = selected[1] / servers[situations.index(selected)][1]
 
         current_servers = servers.copy()
         return current_servers
