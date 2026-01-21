@@ -22,7 +22,6 @@ Selection Criteria = The Server with the Lowest Latency wins.
 '''
 
 import random, time
-import matplotlib.pyplot as plt
 
 # Current Situation ( do not using at now )
 
@@ -44,7 +43,7 @@ def simulate_response_time(server):
     server = [name, active_request_count, estimated_delay]
     """
     L = server[2]
-    noise = (random.random() - 0.5) * 0.2 * L 
+    noise = (random.random() - 0.5) * 0.1 * L 
     return L + noise
 
 class ewma(object):
@@ -57,7 +56,8 @@ class ewma(object):
             St = alpha*Yt+(1-alpha)*Sto
             situations[i][1] = St
 
-        selected_index = min(range(len(situations)), key=lambda i: situations[i][1])
+        scores = [servers[i][1] * situations[i][1] for i in range(len(servers))]
+        selected_index = scores.index(min(scores))
 
         servers[selected_index][1] += 1
 
@@ -82,9 +82,12 @@ def randomTest():
     return r_servers, r_situations
 
 def start_test():
-    total_req = random.randint(100000, 500000)
+    total_req = random.randint(10000, 50000)
     start_time = time.time()
     r_servers, r_situations = randomTest()
+    print("Initial Server Status:\n")
+    for i, server in enumerate(r_servers):
+        print(f"{server[0]} | Active Requests: {server[1]} | EWMA Score: {r_situations[i][1]:.2f}")
     for _ in range(total_req):
         r_servers = ewma.test(r_servers, r_situations, alpha)
 
