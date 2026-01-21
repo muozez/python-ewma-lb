@@ -42,10 +42,9 @@ def simulate_response_time(server):
     """
     server = [name, active_request_count, estimated_delay]
     """
-    C = server[1]
     L = server[2]
-    noise = random.uniform(-0.1*L, 0.1*L)
-    return C * L + noise
+    noise = (random.random() - 0.5) * 0.2 * L 
+    return L + noise
 
 class ewma(object):
     @staticmethod
