@@ -38,23 +38,32 @@ situations = [
 
 alpha=0.25
 
+def simulate_response_time(server):
+    """
+    server = [name, active_request_count, estimated_delay]
+    """
+    C = server[1]
+    L = server[2]
+    noise = random.uniform(-0.1*L, 0.1*L)
+    return L * (1 + 0.05 * C) + noise
+
 class ewma(object):
     @staticmethod
     def test(servers, situations, alpha):
         for server in servers:
             C = server[1]
             L = server[2]
-            Sto = C*L
-            St = alpha*L+(1-alpha)*Sto
+            Yt = simulate_response_time(server)
             index = servers.index(server)
+            Sto = situations[index][1]
+            St = alpha*Yt+(1-alpha)*Sto
             situations[index][1] = St
 
         selected = min(situations, key=lambda s: s[1])
 
         servers[situations.index(selected)][1] += 1
 
-        current_servers = copy.deepcopy(servers)
-        return current_servers
+        return copy.deepcopy(servers)
 
 class compare(object):
     @staticmethod
@@ -74,14 +83,16 @@ def randomTest():
         r_situations.append(eph_sit)
     return r_servers, r_situations
 
-total_req = random.randint(100000, 500000)
-
-start_time = time.time()
-for current_req in range(total_req):
+def start_test():
+    total_req = random.randint(100000, 500000)
+    start_time = time.time()
     r_servers, r_situations = randomTest()
-    current_servers = ewma.test(r_servers, r_situations, alpha)
-    compared = compare.compare(current_req, total_req, current_servers, r_situations)
-    finish_time = time.time()
+    for current_req in range(total_req):
+        current_servers = ewma.test(r_servers, r_situations, alpha)
+        compared = compare.compare(current_req, total_req, current_servers, r_situations)
+        finish_time = time.time()
 
-print(compared, '\n')
-print("Elapsed Time : ", round(finish_time-start_time, 2), "second")
+    print(compared, '\n')
+    print("Elapsed Time : ", round(finish_time-start_time, 2), "second")
+
+start_test()
