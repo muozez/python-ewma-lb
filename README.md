@@ -12,16 +12,16 @@ The simulation models multiple servers with varying active request counts and es
 
 ### 1. EWMA Score Calculation
 
-The **EWMA formula** is used to calculate a server's new performance score (`St`) based on the last measured response time (`Yt`) and the previous score (`Sto`):
+The **EWMA formula** is used to calculate a server's new performance score ($S_t$) based on the last measured response time ($Y_t$) and the previous score ($S_{t-1}$):
 
 $$
 S_t = \alpha \cdot Y_t + (1 - \alpha) \cdot S_{t-1}
 $$
 
-* `St` → Server’s new performance score
-* `Sto` → Server’s previous performance score
-* `Yt` → Actual response time of the last request
-* `alpha` → Smoothing factor between 0 and 1
+* $S_t$ → Server’s new performance score
+* $S_{t-1}$ → Server’s previous performance score
+* $Y_t$ → Actual response time of the last request
+* $\alpha$ → Smoothing factor between 0 and 1
 
 This ensures that recent server performance has more influence while still considering historical behavior.
 
