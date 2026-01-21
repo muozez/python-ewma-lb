@@ -21,7 +21,7 @@ alpha = 0.25
 Selection Criteria = The Server with the Lowest Latency wins.
 '''
 
-import copy, random, time
+import random, time
 
 # Current Situation ( do not using at now )
 
@@ -45,29 +45,28 @@ def simulate_response_time(server):
     C = server[1]
     L = server[2]
     noise = random.uniform(-0.1*L, 0.1*L)
-    return L * (1 + 0.05 * C) + noise
+    return C * L + noise
 
 class ewma(object):
     @staticmethod
     def test(servers, situations, alpha):
-        for server in servers:
+        for i, server in enumerate(servers):
             C = server[1]
             L = server[2]
             Yt = simulate_response_time(server)
-            index = servers.index(server)
-            Sto = situations[index][1]
+            Sto = situations[i][1]
             St = alpha*Yt+(1-alpha)*Sto
-            situations[index][1] = St
+            situations[i][1] = St
 
-        selected = min(situations, key=lambda s: s[1])
+        selected_index = min(range(len(situations)), key=lambda i: situations[i][1])
 
-        servers[situations.index(selected)][1] += 1
+        servers[selected_index][1] += 1
 
-        return copy.deepcopy(servers)
+        return servers
 
 class compare(object):
     @staticmethod
-    def compare(current_req, total_req, current_servers, situations):
+    def compare(current_servers, situations):
         server_scores = [(server[0], situations[i][1]) for i, server in enumerate(current_servers)]
         compared_list = sorted(server_scores, key=lambda s: s[1])
         return compared_list
@@ -87,10 +86,11 @@ def start_test():
     total_req = random.randint(100000, 500000)
     start_time = time.time()
     r_servers, r_situations = randomTest()
-    for current_req in range(total_req):
-        current_servers = ewma.test(r_servers, r_situations, alpha)
-        compared = compare.compare(current_req, total_req, current_servers, r_situations)
-        finish_time = time.time()
+    for _ in range(total_req):
+        r_servers = ewma.test(r_servers, r_situations, alpha)
+
+    compared = compare.compare(r_servers, r_situations)
+    finish_time = time.time()
 
     print(compared, '\n')
     print("Elapsed Time : ", round(finish_time-start_time, 2), "second")
