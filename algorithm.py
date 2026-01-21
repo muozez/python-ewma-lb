@@ -40,6 +40,8 @@ class ewma(object):
     @staticmethod
     def test(servers, situations, alpha):
         for server in servers:
+            C = server[1]
+            L = server[2]
             Sto = server[1]*server[2]
             St = alpha*server[2]+(1-alpha)*Sto
             index = servers.index(server)
@@ -47,10 +49,26 @@ class ewma(object):
 
         selected = min(situations, key=lambda s: s[1])
 
-        print(selected)
-
         servers[situations.index(selected)][1] += 1
         servers[situations.index(selected)][2] = selected[1] / servers[situations.index(selected)][1]
 
-        print(servers)
+        current_servers = servers.copy()
+        return current_servers
 
+class compare(object):
+    @staticmethod
+    def compare(current_req, total_req, current_servers):
+        compared_list = sorted(current_servers, key=lambda s: s[0])
+        return compared_list
+        
+
+
+print(ewma.test(servers, situations, alpha))
+
+total_req = 100
+
+for current_req in range(total_req):
+    current_servers = ewma.test(servers, situations, alpha)
+    compared = compare.compare(current_req, total_req, current_servers)
+
+print(compared)
