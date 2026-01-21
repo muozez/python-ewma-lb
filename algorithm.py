@@ -50,7 +50,6 @@ class ewma(object):
     @staticmethod
     def test(servers, situations, alpha):
         for i, server in enumerate(servers):
-            C = server[1]
             L = server[2]
             Yt = simulate_response_time(server)
             Sto = situations[i][1]
