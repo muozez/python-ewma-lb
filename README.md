@@ -1,64 +1,84 @@
-# EWMA Server Selection Algorithm
+# Server Load Balancing Simulation Using EWMA
 
-This Python code uses the **EWMA (Exponentially Weighted Moving Average)** method to select the server with the **lowest latency** among multiple servers.
+## Overview
 
-## Formulas Used
+This Python script simulates a **server load balancing** algorithm using **EWMA (Exponentially Weighted Moving Average)** to estimate server latency and intelligently distribute requests. The goal is to select the server with the **lowest expected latency** for incoming requests.
 
-1. **Server Performance Score (EWMA)**
+The simulation models multiple servers with varying active request counts and estimated delays, and dynamically updates server performance scores after each request.
 
-[
-St = \alpha \cdot Yt + (1-\alpha) \cdot Sto
-]
+---
 
-* `St` → Server's new performance score
-* `Sto` → Server's previous score (`C*L`)
-* `Yt` → Actual response time for the last request (`L`)
-* `alpha` → Correction factor (between 0–1, default: 0.25)
+## How It Works
 
-2. **Server Score Calculation**
+### 1. EWMA Score Calculation
 
-[
-Score = C \cdot L
-]
+The **EWMA formula** is used to calculate a server's new performance score (`St`) based on the last measured response time (`Yt`) and the previous score (`Sto`):
 
-* `C` → Active processed request count on the server
-* `L` → Server's estimated delay time
+$$
+S_t = \alpha \cdot Y_t + (1 - \alpha) \cdot S_{t-1}
+$$
 
-## Algorithm Logic
+* `St` → Server’s new performance score
+* `Sto` → Server’s previous performance score
+* `Yt` → Actual response time of the last request
+* `alpha` → Smoothing factor between 0 and 1
 
-1. Using the current server state (`C` and `L`), **EWMA** is applied to calculate new performance scores (`St`).
-2. **Selection criteria:** the server with the lowest latency is chosen.
-3. The selected server's active request count (`C`) is incremented by 1.
-4. This process repeats for all requests (`total_req`).
+This ensures that recent server performance has more influence while still considering historical behavior.
 
-## Classes and Functions
+---
 
-* `ewma.test(servers, situations, alpha)`
-  Updates server performance scores and selects the optimal server.
+### 2. Server Selection Score
 
-* `compare.compare(current_req, total_req, current_servers, situations)`
-  Sorts servers by scores and returns a comparison list.
+Each server is assigned a **score** based on its **active requests (`C`)** and **EWMA latency (`L`)**:
 
-* `randomTest()`
-  Generates random server and state data for testing.
-
-## Example Startup Values
-
-```python
-alpha = 0.25
-servers = [
-    ["server_alpha", 12, 45.0],
-    ["server_beta", 4, 150.0],
-    ["server_gamma", 2, 350.0]
-]
-situations = [
-    ["server_alpha", 0],
-    ["server_beta", 0],
-    ["server_gamma", 0]
-]
+```
+Score = C * L
 ```
 
-## Output
+* `C` → Number of active requests currently on the server
+* `L` → Server’s estimated delay (EWMA score)
 
-* Ranking of selected servers with performance scores.
-* Processing time (`Elapsed Time`).
+The server with the **lowest score** is selected to handle the next request. After selection, the active request count of the chosen server increases by 1.
+
+---
+
+### 3. Simulation Flow
+
+1. Randomly generate a set of servers, each with:
+
+   * Name
+   * Random initial active request count
+   * Random estimated delay
+
+2. Initialize **situations** with EWMA scores set to 0 for all servers.
+
+3. For a large number of requests (10,000–50,000):
+
+   * Calculate the **simulated response time** for each server (including small random noise).
+   * Update the **EWMA score** for each server.
+   * Calculate the **selection score** for each server.
+   * Assign the request to the server with the lowest score and increment its active requests.
+
+4. At the end, print the final server status with updated **active requests** and **EWMA scores**.
+
+---
+
+### 4. Classes and Functions
+
+* **`simulate_response_time(server)`** → Simulates actual server response time with slight randomness.
+* **`ewma.test(servers, situations, alpha)`** → Updates EWMA scores and selects a server for a request.
+* **`compare.compare(current_servers, situations)`** → Sorts servers by their EWMA scores for comparison purposes.
+* **`randomTest()`** → Generates a random test setup with servers and initial situations.
+* **`start_test()`** → Runs the full simulation and prints initial and final server states.
+
+---
+
+### 5. Purpose
+
+The algorithm is a **simple server load balancer simulation** that:
+
+* Estimates server latency using EWMA.
+* Dynamically balances requests to minimize overall delay.
+* Demonstrates how to combine **historical performance** and **current load** in server selection.
+
+It can be adapted for real-world server management, testing load balancing strategies, or studying performance under varying conditions.
