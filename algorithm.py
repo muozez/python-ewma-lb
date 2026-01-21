@@ -43,3 +43,11 @@ for server in servers:
     index = servers.index(server)
     situations[index][1] = St
 
+selected = min(situations, key=lambda s: s[1])
+
+print(selected)
+
+servers[situations.index(selected)][1] += 1
+servers[situations.index(selected)][2] = selected[1] / servers[situations.index(selected)][1]
+
+print(servers)
