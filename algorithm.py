@@ -57,7 +57,8 @@ class ewma(object):
 class compare(object):
     @staticmethod
     def compare(current_req, total_req, current_servers):
-        compared_list = sorted(current_servers, key=lambda s: s[0])
+        server_scores = [(server[0], situations[i][1]) for i, server in enumerate(current_servers)]
+        compared_list = sorted(server_scores, key=lambda s: s[1])
         return compared_list
         
 
