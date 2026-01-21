@@ -21,6 +21,8 @@ alpha = 0.25
 Selection Criteria = The Server with the Lowest Latency wins.
 '''
 
+import copy
+
 # Current Situation
 
 servers = [
@@ -51,7 +53,7 @@ class ewma(object):
 
         servers[situations.index(selected)][1] += 1
 
-        current_servers = servers.copy()
+        current_servers = copy.deepcopy(servers)
         return current_servers
 
 class compare(object):
